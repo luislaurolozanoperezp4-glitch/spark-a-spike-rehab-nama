@@ -1,6 +1,9 @@
-# spark-a-spike-rehab-nama
 
 # Spark-a-SPIKE Rehab · NAMA
+
+spark-a-spike-rehab-nama
+
+has
 
 Robot de rehabilitación que se maneja con un **mango ergonómico**. Está pensado para las niñas y los niños con **parálisis cerebral** del **Instituto Nuevo Amanecer (NAMA)**, en Nuevo León.
 
