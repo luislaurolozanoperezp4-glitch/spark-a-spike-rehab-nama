@@ -2,9 +2,9 @@
 // Only active on https:// or localhost (browsers do not run service workers
 // on plain http, e.g. http://192.168.4.1, where the robot serves the app).
 // Robot data (/api/*, /ws) is never cached.
-const CACHE = 'srs-v2.7.0';
+const CACHE = 'srs-v2.9.2';
 const SHELL = [
-  './', './index.html', './manifest.json', './icon.svg', './css/themes.css', './css/app.css', './css/drive.css', './css/activities.css', './css/sessions.css', './css/settings.css',
+  './', './index.html', './manifest.json', './icon.svg', './favicon.svg', './favicon.ico', './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './css/themes.css', './css/app.css', './css/drive.css', './css/activities.css', './css/sessions.css', './css/settings.css',
   './js/main.js', './js/conn.js', './js/i18n.js', './js/ui.js', './js/audio.js', './js/chart.js',
   './js/icons.js', './js/theme.js',
   './js/screens/connect.js', './js/screens/drive.js', './js/screens/activities.js',

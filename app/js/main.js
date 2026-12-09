@@ -112,8 +112,9 @@ function updateHeader() {
   const open = conn.isOpen;
   $('#connDot').className = `conn-dot ${open ? 'on' : conn.status === 'connecting' ? 'busy' : ''}`;
   $('#connText').textContent = open ? t('conn.connected')
-    : conn.status === 'idle' ? t('conn.short_off') : t(conn.status === 'closed' ? 'conn.closed' : 'conn.connecting');
-  $('#connChip').title = open ? (conn.hello?.robot_name || '') : '';
+    : conn.status === 'connecting' ? t('conn.connecting') : t('conn.short_off');
+  // The chip stays short on phones; the full state is in its tooltip and in the connect bar.
+  $('#connChip').title = open ? (conn.hello?.robot_name || '') : conn.status === 'closed' ? t('conn.closed') : '';
 
   const badge = $('#modeBadge');
   if (open && tel) badge.textContent = `${t(`mode.${tel.mode}`)} · ${tel.enabled ? t('hdr.active') : t('hdr.paused')}`;
@@ -191,8 +192,7 @@ conn.on('event:safety_stop', (e) => {
 
 // ---------------------------------------------------------------- start --
 function routeFromHash() {
-  const fallback = conn.transport === 'ble' ? 'connect' : 'drive';
-  app.go((location.hash || `#${fallback}`).slice(1));
+  app.go((location.hash || '#drive').slice(1));
   updateHeader();
 }
 window.addEventListener('hashchange', routeFromHash);
@@ -209,6 +209,8 @@ initCalibrate(app);
 initSettings(app);
 hydrateIcons(document);
 
+// Opening the app always starts in Manejar (drive), whatever address was saved.
+if (location.hash !== '#drive') history.replaceState(null, '', '#drive');
 routeFromHash();
 app.refreshEnabled();
 updateHeader();

@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="120" fill="#5E7C76"/>
-  <text x="256" y="300" text-anchor="middle" font-family="Inter, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="172" font-weight="700" letter-spacing="-6" fill="#F9F9F8">SRS</text>
-  <rect x="176" y="346" width="160" height="14" rx="7" fill="#F9F9F8" opacity=".55"/>
+  <!-- SRS app icon: large wordmark with the handle dial (270° range, needle, knob) above it.
+       Everything stays inside the central safe zone, so it also works as a maskable icon. -->
+  <rect width="512" height="512" rx="112" fill="#0E0E0E"/>
+  <g fill="none" stroke-linecap="round" stroke="#FF8A1F">
+    <path d="M206.5 205.5A70 70 0 1 1 305.5 205.5" stroke-width="20" opacity=".35"/>
+    <path d="M256 86A70 70 0 0 1 316.6 121" stroke-width="20"/>
+    <path d="M256 156L292 113" stroke-width="20"/>
+  </g>
+  <circle cx="256" cy="156" r="19" fill="#FF8A1F"/>
+  <text x="256" y="372" text-anchor="middle" textLength="336" lengthAdjust="spacingAndGlyphs"
+        font-family="'Arial Black', 'Segoe UI Black', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="150" fill="#FFFFFF">SRS</text>
+  <rect x="196" y="402" width="120" height="12" rx="6" fill="#FF8A1F"/>
 </svg>

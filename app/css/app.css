@@ -510,10 +510,30 @@ body.disconnected .needs-conn, body.disconnected .needs-control { cursor: not-al
 #screen-connect:not([hidden]) { display: flex; flex-direction: column; }
 #screen-connect > .card { width: 100%; }
 #screen-connect > .back-link { align-self: flex-start; }
-.brand { display: inline-flex; align-items: center; flex: 0 0 auto; padding: 0 .35rem 0 .1rem;
-  color: var(--accent-strong); font-weight: 800; font-size: 1.55rem; letter-spacing: -.04em; line-height: 1; text-decoration: none; }
-.brand:hover { color: var(--accent); }
-@media (max-width: 400px) { .brand { font-size: 1.2rem; padding: 0 .1rem; } }
+.brand { display: inline-flex; align-items: center; gap: .55rem; flex: 0 0 auto; padding: 0 .35rem 0 .1rem;
+  color: var(--text); text-decoration: none; line-height: 1; border-radius: 12px; }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Mark: the handle dial (270° range of motion, needle and knob), drawn in the theme's accent */
+.brand-mark { width: 34px; height: 34px; flex: 0 0 auto; display: block; transition: transform .2s ease; }
+.brand-mark .bm-bg { fill: var(--accent); }
+.brand-mark .bm-track { fill: none; stroke: var(--on-accent); stroke-width: 2.4; stroke-linecap: round; opacity: .38; }
+.brand-mark .bm-range { fill: none; stroke: var(--on-accent); stroke-width: 2.4; stroke-linecap: round; }
+.brand-mark .bm-needle { fill: none; stroke: var(--on-accent); stroke-width: 2.6; stroke-linecap: round; }
+.brand-mark .bm-knob { fill: var(--on-accent); }
+.brand:hover .brand-mark { transform: rotate(-6deg); }
+.brand-text { display: flex; flex-direction: column; gap: 3px; }
+.brand-word { font-weight: 800; font-size: 1.35rem; letter-spacing: -.035em; color: var(--text); }
+.brand-sub { display: none; font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, var(--muted)); }
+@media (min-width: 900px) { .brand-sub { display: block; } }
+@media (max-width: 480px) { .brand { gap: .35rem; padding: 0; } .brand-mark { width: 28px; height: 28px; } .brand-word { font-size: 1.12rem; } }
+@media (max-width: 360px) { .brand-word { display: none; } }
+@media (max-width: 480px) {
+  .topbar { gap: .4rem; }
+  .brand-mark { width: 26px; height: 26px; } .brand-word { font-size: 1.05rem; }
+  .conn-chip { gap: .45rem; padding: .3rem .55rem .3rem .6rem; } .conn-dot { box-shadow: 0 0 0 3px var(--surface-2); } .conn-name { font-size: .86rem; }
+  .topbar-actions { gap: .4rem; } .btn-start { padding: .4rem .55rem; } .btn-stop { padding: .4rem .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-mark { transition: none; } .brand:hover .brand-mark { transform: none; } }
 .conn-chip { margin-right: auto; }
 /* Mode selector: all 5 modes fit on a phone, no sideways scrolling */
 #modeSelect { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
@@ -664,3 +684,12 @@ body.disconnected .needs-conn, body.disconnected .needs-control { filter: satura
 .cb-btn:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
 .cb-btn .ico svg, .cb-btn svg { width: 22px; height: 22px; }
 @media (max-width: 520px) { .cb-btn { min-height: 58px; font-size: 1.15rem; } }
+
+/* Header: Iniciar and ALTO are the same size (equal columns, height and corners) at every width */
+.topbar-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.topbar-actions .btn-start, .topbar-actions .btn-stop {
+  width: 100%; min-width: 0; min-height: 52px; border-radius: 14px;
+  padding: .4rem 1rem; font-size: 1.02rem; justify-content: center;
+}
+@media (min-width: 561px) { .topbar-actions .btn-start, .topbar-actions .btn-stop { min-width: 124px; } }
+@media (max-width: 480px) { .topbar-actions .btn-start, .topbar-actions .btn-stop { padding: .4rem .6rem; font-size: .98rem; } }

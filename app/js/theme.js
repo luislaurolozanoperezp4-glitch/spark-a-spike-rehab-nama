@@ -24,7 +24,7 @@ const listeners = new Set();
 
 export const getThemeChoice = () => {
   const v = localStorage.getItem(KEY);
-  return IDS.includes(v) ? v : 'neutral';
+  return IDS.includes(v) ? v : 'ember'; // default: orange & black
 };
 
 /** The concrete theme in effect ("auto" resolved). */
