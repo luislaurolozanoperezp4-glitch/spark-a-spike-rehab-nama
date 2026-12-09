@@ -1,0 +1,198 @@
+/* =============================================================================
+   Color themes (palette only; layout lives in app.css).
+   <html data-theme="neutral|sand|sage|mist|night|contrast">
+   Every theme keeps:
+   - a soft neutral background and ONE muted accent color;
+   - STOP as an unmistakable red with octagon + text;
+   - data series that are color-blind safe (plus dash patterns in charts);
+   - body text with WCAG AA contrast.
+   ============================================================================= */
+
+:root, [data-theme="neutral"] {
+  color-scheme: light;
+  --bg: #F9F9F8;
+  --surface: #FFFFFF;
+  --surface-2: #F3F3F1;
+  --surface-3: #ECEBE8;
+  --text: #1F1F1D;
+  --text-2: #4A4945;
+  --muted: #76746F;
+  --line: #E8E7E4;
+  --line-strong: #D6D4CF;
+  --accent: #5E7C76;
+  --accent-strong: #4A6560;
+  --accent-soft: #E9EFED;
+  --on-accent: #FFFFFF;
+  --ok: #3F7A5C;
+  --ok-soft: #E8F1EC;
+  --warn: #9A6418;
+  --warn-soft: #F7F0E4;
+  --bad: #A23A32;
+  --bad-soft: #F8EAE8;
+  --stop: #C62F25;
+  --stop-strong: #A3241C;
+  --on-stop: #FFFFFF;
+  --focus: #5E7C76;
+  --shadow-sm: 0 1px 2px rgba(31, 31, 29, .04);
+  --shadow: 0 1px 2px rgba(31, 31, 29, .04), 0 8px 24px rgba(31, 31, 29, .05);
+  --overlay: rgba(31, 31, 29, .32);
+  --data-1: #3D6FA8;   /* blue */
+  --data-2: #C0632B;   /* orange */
+  --data-3: #3F8C72;   /* green */
+  --grid: #EEEDEA;
+}
+
+[data-theme="sand"] {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F4F0EA;
+  --surface-3: #ECE6DD;
+  --text: #24201B;
+  --text-2: #4E473F;
+  --muted: #7C7368;
+  --line: #ECE6DE;
+  --line-strong: #DAD1C5;
+  --accent: #A0755A;
+  --accent-strong: #845D45;
+  --accent-soft: #F4EBE4;
+  --focus: #A0755A;
+  --grid: #F0EBE4;
+}
+
+[data-theme="sage"] {
+  --bg: #F7F9F6;
+  --surface: #FFFFFF;
+  --surface-2: #EFF3EE;
+  --surface-3: #E5EBE4;
+  --text: #1C221D;
+  --text-2: #444D45;
+  --muted: #6D776E;
+  --line: #E3E9E2;
+  --line-strong: #CFD8CE;
+  --accent: #6B8F71;
+  --accent-strong: #52745A;
+  --accent-soft: #E8F0E9;
+  --focus: #6B8F71;
+  --grid: #EAEFE9;
+}
+
+[data-theme="mist"] {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EFF1F5;
+  --surface-3: #E5E8EE;
+  --text: #1B1F26;
+  --text-2: #434A56;
+  --muted: #6C7482;
+  --line: #E4E7EC;
+  --line-strong: #D0D5DD;
+  --accent: #5C7393;
+  --accent-strong: #475C7A;
+  --accent-soft: #E8EDF4;
+  --focus: #5C7393;
+  --grid: #EBEDF1;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #161615;
+  --surface: #1F1F1E;
+  --surface-2: #272725;
+  --surface-3: #31302E;
+  --text: #EDECE9;
+  --text-2: #C9C7C2;
+  --muted: #9C9A94;
+  --line: #2E2E2C;
+  --line-strong: #3E3D3A;
+  --accent: #8FB3AB;
+  --accent-strong: #A9C7C0;
+  --accent-soft: #263330;
+  --on-accent: #111A18;
+  --ok: #86C3A1;
+  --ok-soft: #1F2E26;
+  --warn: #E0B25E;
+  --warn-soft: #33291A;
+  --bad: #E98A80;
+  --bad-soft: #3A2220;
+  --stop: #D63A2F;
+  --stop-strong: #B02B21;
+  --focus: #8FB3AB;
+  --shadow-sm: none;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  --overlay: rgba(0, 0, 0, .55);
+  --data-1: #7FB0E6;
+  --data-2: #F0A56E;
+  --data-3: #7DCFAF;
+  --grid: #2A2A28;
+}
+
+/* Orange & black: dark surfaces, one bright orange accent. STOP stays a
+   distinct pure red with the octagon + "ALTO" text, so it never reads as the
+   accent color. */
+[data-theme="ember"] {
+  color-scheme: dark;
+  --bg: #0E0E0E;
+  --surface: #171717;
+  --surface-2: #202020;
+  --surface-3: #2A2A2A;
+  --text: #F5F2EE;
+  --text-2: #D2CCC4;
+  --muted: #A39C93;
+  --line: #2A2826;
+  --line-strong: #3B3835;
+  --accent: #FF8A1F;
+  --accent-strong: #FFA24D;
+  --accent-soft: #3A2412;
+  --on-accent: #120A02;
+  --ok: #7FCB98;
+  --ok-soft: #17291D;
+  --warn: #FFC15E;
+  --warn-soft: #33270F;
+  --bad: #FF8A80;
+  --bad-soft: #3A1B18;
+  --stop: #E3261C;
+  --stop-strong: #B91C14;
+  --on-stop: #FFFFFF;
+  --focus: #FF8A1F;
+  --shadow-sm: none;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  --overlay: rgba(0, 0, 0, .62);
+  --data-1: #7FB0E6;
+  --data-2: #FF9F45;
+  --data-3: #7DCFAF;
+  --grid: #262422;
+}
+
+[data-theme="contrast"] {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F2F2F2;
+  --surface-3: #E6E6E6;
+  --text: #000000;
+  --text-2: #000000;
+  --muted: #333333;
+  --line: #000000;
+  --line-strong: #000000;
+  --accent: #000000;
+  --accent-strong: #000000;
+  --accent-soft: #FFF3B0;
+  --on-accent: #FFFFFF;
+  --ok: #005A2B;
+  --ok-soft: #E3F5E9;
+  --warn: #6B4200;
+  --warn-soft: #FFF3B0;
+  --bad: #9E0000;
+  --bad-soft: #FFE3E3;
+  --stop: #C00000;
+  --stop-strong: #8A0000;
+  --focus: #0047FF;
+  --shadow-sm: none;
+  --shadow: none;
+  --data-1: #0047FF;
+  --data-2: #B34700;
+  --data-3: #006B3C;
+  --grid: #D0D0D0;
+}
+[data-theme="contrast"] .card,
+[data-theme="contrast"] .btn,
+[data-theme="contrast"] .segmented { border-width: 2px; }

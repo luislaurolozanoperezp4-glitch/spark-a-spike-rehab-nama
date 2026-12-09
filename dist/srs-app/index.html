@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neutral">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F9F9F8">
+  <meta name="description" content="Control y monitoreo del robot de rehabilitación SPIKE-Rehab Spark">
+  <title>SRS · SPIKE-Rehab Spark</title>
+  <script>
+    // Apply the saved color theme before the first paint (no flash).
+    try {
+      var th = localStorage.getItem('theme') || 'neutral';
+      if (th === 'auto') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'neutral';
+      document.documentElement.dataset.theme = th;
+    } catch (e) { /* default theme */ }
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/drive.css">
+  <link rel="stylesheet" href="css/activities.css">
+  <link rel="stylesheet" href="css/sessions.css">
+  <link rel="stylesheet" href="css/settings.css">
+</head>
+<body class="disconnected">
+  <!-- ============== header: connection + Start + STOP (always visible) ============== -->
+  <header class="topbar">
+    <a class="brand" href="#drive" aria-label="SRS — SPIKE-Rehab Spark">SRS</a>
+    <a id="connChip" class="conn-chip" href="#connect" aria-live="polite">
+      <span id="connDot" class="conn-dot" aria-hidden="true"></span>
+      <span class="conn-lines">
+        <span id="connText" class="conn-name" data-i18n="conn.connecting">Conectando…</span>
+        <span id="modeBadge" class="conn-mode"></span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <button id="btnStart" class="btn btn-start needs-control" disabled>
+        <span data-icon="play" data-size="18"></span><span data-i18n="hdr.start">Iniciar</span>
+      </button>
+      <button id="btnStop" class="btn-stop" aria-label="ALTO — detener el robot">
+        <span class="stop-octagon" aria-hidden="true"></span><span data-i18n="hdr.stop">ALTO</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- banners -->
+  <div class="banners">
+    <div id="bannerConn" class="connect-bar">
+      <span class="cb-icon" aria-hidden="true"><span data-icon="bluetooth" data-size="22"></span></span>
+      <span class="cb-text"><b id="cbTitle" data-i18n="cb.title">Ningún robot conectado</b><span id="cbSub" data-i18n="cb.sub">Conecta el robot para empezar a manejar.</span></span>
+      <button id="btnConnectDevice" class="btn btn-primary cb-btn" type="button"><span data-icon="bluetooth" data-size="18"></span><span data-i18n="cb.button">Conectar dispositivo</span></button>
+    </div>
+    <div id="bannerViewer" class="banner banner-info" hidden>
+      <span data-icon="eye" data-size="18"></span><span data-i18n="banner.viewer">Solo vista: otro dispositivo controla el robot.</span>
+      <button id="btnTakeControl" class="btn btn-primary btn-small" data-i18n="banner.take">Tomar control</button>
+    </div>
+    <div id="bannerSafety" class="banner banner-safety" hidden role="alert">
+      <span data-icon="alert" data-size="18"></span><span id="bannerSafetyText"></span>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- ================================ CONNECT ================================ -->
+    <section id="screen-connect" class="screen" data-screen="connect">
+      <a class="back-link" href="#settings"><span data-icon="back" data-size="18"></span><span data-i18n="tab.settings">Ajustes</span></a>
+      <h1 data-i18n="connect.title">Conexión</h1>
+
+      <div class="card connect-hero" id="connectHero">
+        <div class="hero-mark" aria-hidden="true"><span data-icon="bluetooth" data-size="30"></span></div>
+        <h2 data-i18n="connect.hero_title">Conecta tu robot</h2>
+        <p class="hero-sub muted" data-i18n="connect.hero_sub">Por Bluetooth, directo desde este dispositivo. Sin cables ni red Wi-Fi.</p>
+        <ol class="hero-steps">
+          <li><span class="hs-ico" data-icon="pulse" data-size="22"></span><span data-i18n="connect.hero1">Enciende el robot y espera 5 segundos.</span></li>
+          <li><span class="hs-ico" data-icon="bluetooth" data-size="22"></span><span data-i18n="connect.hero2">Pulsa «Conectar dispositivo».</span></li>
+          <li><span class="hs-ico" data-icon="list" data-size="22"></span><span data-i18n="connect.hero3">Elige SpikeRehab-XXXX en la lista.</span></li>
+        </ol>
+      </div>
+
+      <div class="card status-card">
+        <div class="status-head">
+          <span id="cStatusTile" class="status-tile" aria-hidden="true">
+            <span id="cStatusGlyph" data-icon="bluetooth" data-size="24"></span>
+            <span id="cStatusIcon" class="status-dot off"></span>
+          </span>
+          <div class="status-text">
+            <div id="cStatus" class="status-title" data-i18n="conn.connecting">Conectando…</div>
+            <div id="cVia" class="muted small"></div>
+          </div>
+        </div>
+        <dl class="kv">
+          <dt data-i18n="connect.robot">Robot</dt><dd id="cName">—</dd>
+          <dt data-i18n="connect.network">Red Wi-Fi</dt><dd id="cSsid">—</dd>
+          <dt data-i18n="connect.signal">Señal</dt><dd><span id="cSignalBars" class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span id="cRssi">—</span></dd>
+          <dt data-i18n="connect.battery" class="bat-row" hidden>Batería</dt><dd id="cBattery" class="bat-row" hidden>—</dd>
+          <dt data-i18n="connect.role">Este dispositivo</dt><dd id="cRole">—</dd>
+          <dt data-i18n="connect.devices">Dispositivos conectados</dt><dd id="cClients">—</dd>
+          <dt data-i18n="connect.firmware">Firmware</dt><dd id="cVersion">—</dd>
+        </dl>
+        <div class="row gap wrap status-actions">
+          <button id="cTake" class="btn btn-primary needs-conn"><span data-icon="hand" data-size="18"></span><span data-i18n="banner.take">Tomar control</span></button>
+          <button id="cReconnect" class="btn btn-ghost"><span data-icon="refresh" data-size="18"></span><span data-i18n="connect.reconnect">Reconectar</span></button>
+          <button id="cDisconnect" class="btn btn-ghost" hidden><span data-i18n="connect.disconnect">Desconectar</span></button>
+        </div>
+      </div>
+
+      <div class="card transport-card" id="bleCard">
+        <div class="card-title">
+          <span class="tc-ico" data-icon="bluetooth" data-size="22"></span>
+          <h2 data-i18n="connect.ble_title">Bluetooth</h2>
+          <span id="bleBadge" class="tc-badge" data-i18n="connect.recommended">Recomendado</span>
+        </div>
+        <p class="muted tc-help" data-i18n="connect.ble_help">Conecta este teléfono o tableta directamente al robot, sin red Wi-Fi.</p>
+        <p id="bleUnsupported" class="note" hidden></p>
+        <button id="btnBle" class="btn btn-connect"><span data-icon="bluetooth" data-size="24"></span><span id="btnBleLabel" data-i18n="connect.ble_connect">Conectar dispositivo</span></button>
+      </div>
+
+      <div class="card transport-card" id="wifiCard">
+        <div class="card-title">
+          <span class="tc-ico" data-icon="wifi" data-size="22"></span>
+          <h2 data-i18n="connect.wifi_title">Wi-Fi del robot</h2>
+        </div>
+        <ol class="steps num-steps">
+          <li data-i18n-html="connect.how1">Enciende el robot y espera 5 segundos.</li>
+          <li data-i18n-html="connect.how2">En el teléfono o tableta, conéctate a la red Wi-Fi <b>SpikeRehab-XXXX</b> (contraseña <b>rehab1234</b>).</li>
+          <li data-i18n-html="connect.how3">Abre <b>http://192.168.4.1</b> en el navegador.</li>
+        </ol>
+        <button id="btnWifi" class="btn btn-ghost" hidden><span data-icon="wifi" data-size="18"></span><span data-i18n="connect.use_wifi">Usar Wi-Fi</span></button>
+      </div>
+    </section>
+
+    <!-- ================================= DRIVE ================================= -->
+    <section id="screen-drive" class="screen" data-screen="drive" hidden>
+      <div class="screen-head drive-head">
+        <h1 data-i18n="drive.title">Manejar</h1>
+        <label class="select-inline drive-preset">
+          <span class="drive-label" data-i18n="drive.preset">Actividad / límite de velocidad</span>
+          <select id="presetSelect" class="needs-control"></select>
+        </label>
+      </div>
+
+      <div class="drive-label drive-mode-label" id="modeLabel" data-i18n="drive.mode_label">Modo de manejo</div>
+      <div class="segmented needs-control" role="radiogroup" aria-labelledby="modeLabel" id="modeSelect">
+        <button data-mode="idle" role="radio"><span data-icon="pause"></span><span data-i18n="mode.idle">Reposo</span></button>
+        <button data-mode="handle" role="radio"><span data-icon="hand"></span><span data-i18n="mode.handle">Mango</span></button>
+        <button data-mode="motion" role="radio"><span data-icon="motion"></span><span data-i18n="mode.motion">Movimiento</span></button>
+        <button data-mode="joystick" role="radio"><span data-icon="joystick"></span><span data-i18n="mode.joystick">Joystick</span></button>
+        <button data-mode="speed" role="radio"><span data-icon="gauge"></span><span data-i18n="mode.speed">Velocidad</span></button>
+      </div>
+
+      <!-- per-mode panels -->
+      <div class="card mode-panel" data-panel="idle">
+        <div class="panel-head">
+          <span class="panel-ico" aria-hidden="true"><span data-icon="pause" data-size="22"></span></span>
+          <div class="panel-txt"><h2 data-i18n="mode.idle">Reposo</h2><p data-i18n="drive.idle_help">El robot está en reposo. Elige un modo para comenzar.</p></div>
+        </div>
+      </div>
+      <div class="card mode-panel" data-panel="handle" hidden>
+        <div class="panel-head">
+          <span class="panel-ico" aria-hidden="true"><span data-icon="hand" data-size="22"></span></span>
+          <div class="panel-txt"><h2 data-i18n="mode.handle">Mango</h2><p data-i18n="drive.handle_help">El niño o la niña maneja con el mango. Presiona Iniciar con el mango en reposo.</p></div>
+        </div>
+        <div id="assistSteer" class="steer-row" hidden>
+          <button class="btn-arrow needs-control" data-steer="-1" aria-label="Girar a la izquierda"><span data-icon="turn-left" data-size="28"></span><span data-i18n="drive.left">Izquierda</span></button>
+          <button class="btn-arrow needs-control" data-steer="1" aria-label="Girar a la derecha"><span data-icon="turn-right" data-size="28"></span><span data-i18n="drive.right">Derecha</span></button>
+        </div>
+        <p class="muted panel-note" id="assistHint" data-i18n="drive.assist_hint">Dirección asistida: mantén presionado un botón para girar mientras el niño avanza.</p>
+      </div>
+      <div class="card mode-panel" data-panel="motion" hidden>
+        <div class="panel-head">
+          <span class="panel-ico" aria-hidden="true"><span data-icon="motion" data-size="22"></span></span>
+          <div class="panel-txt"><h2 data-i18n="mode.motion">Movimiento</h2><p data-i18n="motion.help">El teléfono, sujeto al mango, siente el movimiento del niño: inclinarlo hacia adelante o atrás mueve el robot, e inclinarlo a los lados lo hace girar.</p></div>
+        </div>
+        <p id="motionUnavailable" class="note" hidden></p>
+        <div class="motion-wrap">
+          <canvas id="motionPad" class="motion-pad" width="240" height="240" aria-hidden="true"></canvas>
+          <div class="motion-side">
+            <div id="motionStatus" class="motion-status muted" data-i18n="motion.off">Sensores apagados</div>
+            <button id="motionStart" class="btn btn-primary btn-wide needs-control" data-i18n="motion.start">Activar sensores</button>
+            <button id="motionCenter" class="btn btn-ghost btn-wide needs-control" disabled data-i18n="motion.center">Recentrar posición</button>
+            <label class="toggle-row"><input type="checkbox" id="motionTurn" checked><span data-i18n="motion.allow_turn">Permitir giros</span></label>
+            <div class="slider-row compact">
+              <label for="motionRange" data-i18n="motion.range">Inclinación para velocidad máxima</label>
+              <input type="range" id="motionRange" min="10" max="50" step="5" value="25">
+              <output id="motionRangeOut">25°</output>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mode-panel" data-panel="joystick" hidden>
+        <div class="panel-head">
+          <span class="panel-ico" aria-hidden="true"><span data-icon="joystick" data-size="22"></span></span>
+          <div class="panel-txt"><h2 data-i18n="mode.joystick">Joystick</h2><p data-i18n="drive.joy_help">Arrastra el círculo para manejar. Al soltar, el robot se detiene.</p></div>
+          <button id="btnJoyStyle" class="btn btn-ghost btn-small needs-control panel-action" data-i18n="drive.use_arrows">Usar flechas</button>
+        </div>
+        <div id="joyWrap" class="joy-wrap">
+          <canvas id="joystick" class="joystick needs-control" width="300" height="300" aria-label="Joystick virtual"></canvas>
+        </div>
+        <div id="arrowPad" class="arrow-pad" hidden>
+          <button class="btn-arrow needs-control" data-dir="up" aria-label="Adelante"><span data-icon="up" data-size="32"></span></button>
+          <button class="btn-arrow needs-control" data-dir="left" aria-label="Izquierda"><span data-icon="left" data-size="32"></span></button>
+          <button class="btn-arrow needs-control" data-dir="right" aria-label="Derecha"><span data-icon="right" data-size="32"></span></button>
+          <button class="btn-arrow needs-control" data-dir="down" aria-label="Atrás"><span data-icon="down" data-size="32"></span></button>
+        </div>
+      </div>
+      <div class="card mode-panel" data-panel="speed" hidden>
+        <div class="panel-head">
+          <span class="panel-ico" aria-hidden="true"><span data-icon="gauge" data-size="22"></span></span>
+          <div class="panel-txt"><h2 data-i18n="mode.speed">Velocidad</h2><p data-i18n="drive.speed_help">Fija las vueltas por minuto (RPM) de las ruedas. Útil para probar el robot o avanzar a velocidad constante.</p></div>
+        </div>
+        <label class="toggle-row"><input type="checkbox" id="speedSync" checked class="needs-control"><span data-i18n="drive.sync">Ruedas iguales (corrige para ir en línea recta)</span></label>
+        <div class="slider-row">
+          <label for="speedL" id="speedLLabel" data-i18n="drive.target_rpm">RPM objetivo</label>
+          <input type="range" id="speedL" min="-120" max="120" step="5" value="0" class="needs-control">
+          <output id="speedLOut">0</output>
+        </div>
+        <div class="slider-row" id="speedRRow" hidden>
+          <label for="speedR" data-i18n="drive.target_rpm_r">RPM derecha</label>
+          <input type="range" id="speedR" min="-120" max="120" step="5" value="0" class="needs-control">
+          <output id="speedROut">0</output>
+        </div>
+        <button id="speedZero" class="btn btn-ghost needs-control"><span data-icon="pause" data-size="18"></span><span data-i18n="drive.zero">Velocidad 0</span></button>
+      </div>
+
+      <div class="grid-2 drive-tele">
+        <div class="card handle-card">
+          <div class="card-title"><span data-icon="hand"></span><h2 data-i18n="drive.handle_live">Mango en vivo</h2><span id="dDir" class="dir-chip">—</span></div>
+          <div id="dReady" class="mango-ready" role="status"></div>
+          <div class="mango">
+            <div class="mango-col">
+              <div class="mango-dial">
+                <svg id="handleDial" viewBox="0 0 220 190" aria-hidden="true">
+                  <path class="d-track" d=""/>
+                  <path class="d-range" d=""/>
+                  <path class="d-dz" d=""/>
+                  <path class="d-cmd" d=""/>
+                  <line class="d-needle" x1="110" y1="110" x2="110" y2="30"/>
+                  <circle class="d-hub" cx="110" cy="110" r="9"/>
+                  <text class="d-lbl" x="20" y="186" data-i18n="drive.back_short">Atrás</text>
+                  <text class="d-lbl" x="200" y="186" text-anchor="end" data-i18n="drive.fwd_short">Adelante</text>
+                </svg>
+                <div class="mango-center"><b id="dPct">0 %</b><span id="dDegBig">0°</span></div>
+              </div>
+              <ul class="d-legend">
+                <li><i class="lg-pos"></i><span data-i18n="drive.lg_pos">Posición</span></li>
+                <li><i class="lg-cmd"></i><span data-i18n="drive.lg_cmd">Velocidad</span></li>
+                <li><i class="lg-range"></i><span data-i18n="drive.lg_range">Rango</span></li>
+                <li><i class="lg-dz"></i><span data-i18n="drive.lg_dz">Zona de reposo</span></li>
+              </ul>
+            </div>
+            <dl class="d-stats">
+              <div class="d-stat"><dt data-i18n="drive.rom">Rango alcanzado</dt><dd><span id="dRom">—</span><small id="dRomSpan"></small></dd></div>
+              <div class="d-stat"><dt data-i18n="drive.moves">Movimientos</dt><dd id="dMoves">0</dd></div>
+              <div class="d-stat"><dt data-i18n="drive.active">Tiempo activo</dt><dd id="dActive">0:00</dd></div>
+            </dl>
+          </div>
+          <div class="mango-foot">
+            <div class="row gap wrap">
+              <button id="dReset" class="btn btn-ghost btn-small" type="button"><span data-icon="refresh" data-size="16"></span><span data-i18n="drive.reset_rom">Reiniciar</span></button>
+              <a class="btn btn-ghost btn-small" href="#calibrate"><span data-icon="target" data-size="16"></span><span data-i18n="drive.calibrate">Calibrar centro</span></a>
+            </div>
+            <span class="d-raw"><span data-i18n="drive.raw">Lectura</span> <b id="dRaw">—</b></span>
+          </div>
+          <p id="dHandleFault" class="note note-bad" hidden data-i18n="drive.handle_fault">El mango no responde: revisa el cable del potenciómetro.</p>
+        </div>
+        <div class="drive-side">
+        <div class="card wheels-card">
+          <div class="card-title"><span data-icon="car"></span><h2 data-i18n="drive.wheels">Ruedas</h2>
+            <span class="dir-chip dist-chip"><span data-i18n="drive.distance">Distancia</span> <b id="dDist">0</b> cm</span></div>
+          <div class="wheels">
+            <div class="wheel" id="wheelL">
+              <div class="wheel-top"><span class="wheel-name" data-i18n="drive.left">Izquierda</span><span class="wheel-dir"></span></div>
+              <div class="wheel-rpm"><span class="num">0</span> <small>RPM</small></div>
+              <div class="wbar"><div class="bar-fill"></div></div>
+              <div class="wheel-meta">PWM <span class="pwm">0</span> · <span class="rev">0</span> <span data-i18n="drive.turns">vueltas</span></div>
+            </div>
+            <div class="wheel" id="wheelR">
+              <div class="wheel-top"><span class="wheel-name" data-i18n="drive.right">Derecha</span><span class="wheel-dir"></span></div>
+              <div class="wheel-rpm"><span class="num">0</span> <small>RPM</small></div>
+              <div class="wbar"><div class="bar-fill"></div></div>
+              <div class="wheel-meta">PWM <span class="pwm">0</span> · <span class="rev">0</span> <span data-i18n="drive.turns">vueltas</span></div>
+            </div>
+          </div>
+        </div>
+          <div class="card trip-card">
+            <div class="card-title"><span data-icon="pulse"></span><h2 data-i18n="drive.trip">Recorrido</h2><span id="tDir" class="dir-chip">—</span></div>
+            <div class="trip-main">
+              <div class="trip-speed"><b id="tSpeed">0</b><small>cm/s</small></div>
+              <div class="trip-facts">
+                <div><span data-i18n="drive.t_dist">Distancia</span><b id="tDist">0 cm</b></div>
+                <div><span data-i18n="drive.t_run">En marcha</span><b id="tRun">0:00</b></div>
+              </div>
+            </div>
+            <canvas id="tSpark" class="trip-spark" aria-hidden="true"></canvas>
+            <div class="trip-cap"><span data-i18n="drive.t_cap">Velocidad del robot · últimos 30 s</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =============================== ACTIVITIES =============================== -->
+    <section id="screen-activities" class="screen" data-screen="activities" hidden>
+      <h1 data-i18n="act.title">Actividades</h1>
+      <p class="muted" data-i18n="act.help">Elige una actividad. El robot se pone en modo Mango con la velocidad de la actividad.</p>
+      <div id="activityGrid"></div>
+    </section>
+
+    <!-- child-facing activity stage (header with STOP stays visible) -->
+    <section id="screen-stage" class="screen stage" data-screen="stage" hidden>
+      <div class="stage-bar">
+        <button id="stageBack" class="btn btn-ghost btn-small"><span data-icon="back" data-size="18"></span><span data-i18n="act.back_short">Actividades</span></button>
+        <span id="stageTitle" class="stage-title"></span>
+        <span class="stage-toggles">
+          <button id="stageSound" class="btn btn-ghost btn-icon" aria-pressed="true"><span data-icon="sound"></span></button>
+          <button id="stageVoice" class="btn btn-ghost btn-icon" aria-pressed="true"><span data-icon="voice"></span></button>
+        </span>
+      </div>
+      <div id="stageStars" class="stage-stars" aria-live="polite"></div>
+      <div id="stageHint" class="stage-hint" role="status" hidden></div>
+      <div id="stageBody" class="stage-body"></div>
+      <div id="stageControls" class="stage-controls"></div>
+      <div id="celebration" class="celebration" hidden aria-live="assertive">
+        <canvas id="confetti"></canvas>
+        <div class="celebration-msg"><span class="big-star" data-icon="star" data-size="72"></span><span id="celebrationText"></span><span id="celebrationStars" class="c-stars" aria-hidden="true"></span></div>
+      </div>
+    </section>
+
+    <!-- ================================ SESSIONS ================================ -->
+    <section id="screen-sessions" class="screen" data-screen="sessions" hidden>
+      <div class="ses-head">
+        <h1 data-i18n="ses.title">Sesiones</h1>
+        <p class="ses-sub" data-i18n="ses.subtitle">Registra cada terapia y revisa el progreso.</p>
+      </div>
+
+      <div class="card ses-summary" id="sessionSummary" hidden>
+        <div class="card-title"><span data-icon="check" data-size="20"></span><h2 data-i18n="ses.summary">Resumen de la sesión</h2>
+          <button id="sSummaryClose" class="btn btn-ghost btn-small" type="button" data-i18n="common.close">Cerrar</button></div>
+        <div id="sSummaryBody"></div>
+      </div>
+
+      <div class="card ses-new" id="sessionNew">
+        <div class="card-title"><span data-icon="clipboard" data-size="20"></span><h2 data-i18n="ses.new">Nueva sesión</h2></div>
+        <div class="ses-form">
+          <div class="ses-field">
+            <label for="sPatient" data-i18n="ses.patient">Código del paciente</label>
+            <input id="sPatient" maxlength="16" pattern="[A-Za-z0-9_\-]{1,16}" placeholder="P-001" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="sPrivacy">
+            <p class="ses-hint" id="sPrivacy"><span data-icon="lock" data-size="14"></span><span data-i18n="ses.privacy">Por privacidad usa un código (ej. P-001), nunca el nombre del paciente.</span></p>
+          </div>
+          <div class="ses-field">
+            <label for="sNotes"><span data-i18n="ses.notes">Notas</span> <span class="ses-opt" data-i18n="ses.optional">(opcional)</span></label>
+            <textarea id="sNotes" maxlength="200" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="ses-new-foot">
+          <p class="ses-activity" id="sActivity"><span data-icon="star" data-size="16"></span><span><span data-i18n="ses.activity">Actividad</span>: <b id="sActivityName">—</b></span></p>
+          <button id="sStart" class="btn btn-primary needs-control"><span data-icon="play" data-size="16"></span><span data-i18n="ses.start">Comenzar sesión</span></button>
+        </div>
+      </div>
+
+      <div class="card ses-live" id="sessionLive" hidden aria-live="off">
+        <div class="ses-live-head">
+          <span class="ses-rec"><span class="rec-dot" aria-hidden="true"></span><span data-i18n="ses.recording">Grabando</span></span>
+          <span class="ses-live-who"><b id="sLivePatient"></b> <span id="sLiveFile" class="muted small"></span></span>
+        </div>
+        <div class="ses-live-main">
+          <div class="ses-timer"><b id="sLiveTime">0:00</b><span data-i18n="ses.duration">Duración</span></div>
+          <div class="ses-spark-wrap"><canvas id="sLiveSpark" aria-hidden="true"></canvas><span class="ses-spark-label" data-i18n="ses.handle_live">Posición del mango (últimos 30 s)</span></div>
+        </div>
+        <div class="ses-tiles" id="sLiveStats"></div>
+        <button id="sStop" class="btn ses-stop btn-wide needs-control"><span data-icon="stop" data-size="18"></span><span data-i18n="ses.stop">Terminar sesión</span></button>
+      </div>
+
+      <div class="card ses-history">
+        <div class="card-title"><span data-icon="list" data-size="20"></span><h2 data-i18n="ses.history">Historial</h2>
+          <button id="sRefresh" class="btn btn-ghost btn-small"><span data-icon="refresh" data-size="16"></span><span data-i18n="ses.refresh">Actualizar</span></button></div>
+        <div class="ses-tools">
+          <input id="sFilter" type="search" class="ses-filter" autocomplete="off" spellcheck="false" data-i18n-ph="ses.filter" aria-label="Filtrar por código">
+          <div class="fs-usage"><div class="bar"><div class="bar-fill" id="fsBar"></div></div><span id="fsText" class="muted small"></span></div>
+        </div>
+        <ul class="session-list" id="sessionList"></ul>
+      </div>
+    </section>
+
+    <!-- ============================== CALIBRATION ============================== -->
+    <section id="screen-calibrate" class="screen" data-screen="calibrate" hidden>
+      <a class="back-link" href="#settings"><span data-icon="back" data-size="18"></span><span data-i18n="tab.settings">Ajustes</span></a>
+      <h1 data-i18n="cal.title">Calibración y prueba</h1>
+      <p class="cal-lead muted" data-i18n="cal.lead">Tres pasos con el robot encendido. Para la prueba de motores, levanta las ruedas del piso.</p>
+
+      <ol class="cal-stepper" id="calStepper">
+        <li><button type="button" class="cs-item" data-step="1" data-state="todo"><span class="cs-num"><span class="cs-n">1</span><span class="cs-ok" data-icon="check" data-size="16"></span></span><span class="cs-label" data-i18n="cal.s1">Centro</span></button></li>
+        <li><button type="button" class="cs-item" data-step="2" data-state="todo"><span class="cs-num"><span class="cs-n">2</span><span class="cs-ok" data-icon="check" data-size="16"></span></span><span class="cs-label" data-i18n="cal.s2">Pulsos</span></button></li>
+        <li><button type="button" class="cs-item" data-step="3" data-state="todo"><span class="cs-num"><span class="cs-n">3</span><span class="cs-ok" data-icon="check" data-size="16"></span></span><span class="cs-label" data-i18n="cal.s3">Motores</span></button></li>
+      </ol>
+
+      <div class="card cal-step" id="calStep1" data-state="todo">
+        <div class="cal-head">
+          <span class="cal-num"><span class="cs-n">1</span><span class="cs-ok" data-icon="check" data-size="18"></span></span>
+          <div class="cal-head-text"><h2 data-i18n="cal.s1_title">Centro del mango</h2><p class="muted small" data-i18n="cal.s1_sub">El robot mide 3 segundos con el mango quieto.</p></div>
+          <span class="cal-state"></span>
+        </div>
+        <p class="cal-help" data-i18n="cal.center_help">Deja el mango en reposo, sin tocarlo, y presiona el botón. El robot mide durante 3 segundos.</p>
+        <div class="cal-meter" aria-hidden="true"><i id="calMeterCenter" class="cm-center"></i><i id="calMeterRaw" class="cm-raw"></i></div>
+        <div class="cal-stats">
+          <div class="cal-stat"><span data-i18n="cal.current_center">Centro actual</span><b id="calCenterVal">—</b></div>
+          <div class="cal-stat"><span data-i18n="drive.raw">Lectura</span><b id="calRaw">—</b></div>
+        </div>
+        <div class="cal-progress" id="calCenterProgress" hidden>
+          <div class="progress"><div class="bar-fill"></div></div>
+          <span class="small muted" data-i18n="cal.measuring">Midiendo… no toques el mango.</span>
+        </div>
+        <p id="calCenterResult" class="result" hidden></p>
+        <div class="cal-actions">
+          <button id="calCenter" class="btn btn-primary needs-control"><span data-icon="target" data-size="18"></span><span data-i18n="cal.center_btn">Calibrar centro (3 s)</span></button>
+        </div>
+      </div>
+
+      <div class="card cal-step" id="calStep2" data-state="todo">
+        <div class="cal-head">
+          <span class="cal-num"><span class="cs-n">2</span><span class="cs-ok" data-icon="check" data-size="18"></span></span>
+          <div class="cal-head-text"><h2 data-i18n="cal.s2_title">Pulsos por vuelta de rueda</h2><p class="muted small" data-i18n="cal.s2_sub">Gira una rueda a mano y el robot cuenta los pulsos.</p></div>
+          <span class="cal-state"></span>
+        </div>
+        <ol class="steps num-steps">
+          <li data-i18n="cal.cpr_s1">Marca una rueda con cinta.</li>
+          <li data-i18n="cal.cpr_s2">Presiona «Empezar conteo» y gira la rueda a mano exactamente las vueltas indicadas.</li>
+          <li data-i18n="cal.cpr_s3">Presiona «Terminar» y guarda el resultado.</li>
+        </ol>
+        <div class="cal-turns">
+          <label for="calTurns" data-i18n="cal.turns">Vueltas</label>
+          <div class="stepper-input">
+            <button type="button" id="calTurnsDec" class="btn btn-ghost btn-icon"><span data-icon="down" data-size="18"></span></button>
+            <input id="calTurns" type="number" min="1" max="50" value="10" class="input-small" inputmode="numeric">
+            <button type="button" id="calTurnsInc" class="btn btn-ghost btn-icon"><span data-icon="up" data-size="18"></span></button>
+          </div>
+        </div>
+        <div class="cal-stats cal-stats-3">
+          <div class="cal-stat"><span data-i18n="drive.left">Izquierda</span><b id="calCprL">0</b><small data-i18n="cal.counts">pulsos</small></div>
+          <div class="cal-stat"><span data-i18n="drive.right">Derecha</span><b id="calCprR">0</b><small data-i18n="cal.counts">pulsos</small></div>
+          <div class="cal-stat"><span data-i18n="cal.current_cpr">Configurado</span><b id="calCprCur">—</b><small data-i18n="cal.per_rev">por vuelta</small></div>
+        </div>
+        <div class="cal-progress" id="calCprTrack" hidden>
+          <div class="progress"><div class="bar-fill"></div></div>
+          <span class="small muted" id="calCprTrackText"></span>
+        </div>
+        <p id="calCprResult" class="result" hidden></p>
+        <div class="cal-actions">
+          <button id="calCprStart" class="btn btn-primary needs-control"><span data-icon="play" data-size="16"></span><span data-i18n="cal.cpr_start">Empezar conteo</span></button>
+          <button id="calCprFinish" class="btn btn-ghost needs-control" disabled><span data-icon="check" data-size="18"></span><span data-i18n="cal.cpr_finish">Terminar</span></button>
+          <button id="calCprSave" class="btn btn-go needs-control" hidden><span data-i18n="cal.save">Guardar</span></button>
+        </div>
+      </div>
+
+      <div class="card cal-step" id="calStep3" data-state="todo">
+        <div class="cal-head">
+          <span class="cal-num"><span class="cs-n">3</span><span class="cs-ok" data-icon="check" data-size="18"></span></span>
+          <div class="cal-head-text"><h2 data-i18n="cal.s3_title">Prueba de motores</h2><p class="muted small" data-i18n="cal.s3_sub">Revisa que cada rueda gire hacia adelante.</p></div>
+          <span class="cal-state"></span>
+        </div>
+        <p class="cal-help" data-i18n="cal.test_help">Pon el robot en modo prueba, presiona Iniciar y mueve cada control. Las ruedas deben girar hacia adelante con valores positivos.</p>
+        <div class="cal-actions">
+          <button id="calTestMode" class="btn btn-primary needs-control" data-i18n="cal.test_enter">Entrar a modo prueba</button>
+        </div>
+        <div class="cal-motors">
+          <div class="slider-row">
+            <label for="testL" data-i18n="drive.left">Izquierda</label>
+            <input type="range" id="testL" min="-150" max="150" step="5" value="0" class="needs-control">
+            <output id="testLOut">0</output>
+          </div>
+          <div class="slider-row">
+            <label for="testR" data-i18n="drive.right">Derecha</label>
+            <input type="range" id="testR" min="-150" max="150" step="5" value="0" class="needs-control">
+            <output id="testROut">0</output>
+          </div>
+          <button id="testZero" class="btn btn-ghost needs-control" data-i18n="cal.test_zero">Poner ambos en 0</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table cal-table" aria-live="off">
+            <thead><tr><th></th><th>PWM</th><th>RPM</th><th data-i18n="cal.counts">pulsos</th><th data-i18n="drive.turns">vueltas</th></tr></thead>
+            <tbody>
+              <tr><th data-i18n="drive.left">Izquierda</th><td id="tLpwm">0</td><td id="tLrpm">0</td><td id="tLcnt">0</td><td id="tLrev">0</td></tr>
+              <tr><th data-i18n="drive.right">Derecha</th><td id="tRpwm">0</td><td id="tRrpm">0</td><td id="tRcnt">0</td><td id="tRrev">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cal-tip"><span data-icon="info" data-size="18"></span><span data-i18n="cal.test_tip">Si una rueda gira al revés o cuenta negativo al avanzar, corrígelo en Ajustes → Motores.</span></p>
+      </div>
+    </section>
+
+    <!-- ================================ SETTINGS ================================ -->
+    <section id="screen-settings" class="screen" data-screen="settings" hidden>
+      <h1 data-i18n="set.title">Ajustes</h1>
+
+      <div class="set-layout">
+        <div class="set-group set-group-robot">
+          <h2 class="set-caption" data-i18n="set.g_robot">Robot</h2>
+          <nav class="card list-card" aria-label="Robot">
+            <a class="list-row" id="setConnRow" href="#connect">
+              <span class="list-icon" data-icon="bluetooth"></span>
+              <span class="list-text"><span data-i18n="connect.title">Conexión</span><small id="setConnSub" class="muted"></small></span>
+              <span data-icon="chevron" data-size="18" class="list-chev"></span>
+            </a>
+            <a class="list-row" href="#calibrate">
+              <span class="list-icon" data-icon="target"></span>
+              <span class="list-text"><span data-i18n="cal.title">Calibración y prueba</span><small class="muted" data-i18n="set.cal_sub">Centro del mango, pulsos, motores</small></span>
+              <span data-icon="chevron" data-size="18" class="list-chev"></span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="set-group set-group-device">
+          <h2 class="set-caption" data-i18n="set.g_device">Este dispositivo</h2>
+          <div class="set-device-grid">
+          <div class="card set-look">
+            <div class="card-title"><span class="set-ico" data-icon="palette" data-size="20"></span><h2 data-i18n="set.appearance">Apariencia</h2></div>
+            <p class="set-sub muted" data-i18n="set.appearance_sub">Solo cambia los colores de esta app. ALTO siempre es rojo.</p>
+            <div id="themeGrid" class="theme-grid" role="radiogroup" aria-label="Tema"></div>
+          </div>
+
+          <div class="card set-prefs">
+            <div class="card-title"><span class="set-ico" data-icon="sound" data-size="20"></span><h2 data-i18n="set.sound_voice">Sonido y voz</h2></div>
+            <label class="toggle-row"><input type="checkbox" id="prefSound"><span><span data-i18n="f.sound">Sonidos</span><small class="muted" data-i18n="set.sound_sub">Tonos de inicio, alto y celebraciones</small></span><span class="tr-icon" data-icon="sound" data-size="20"></span></label>
+            <label class="toggle-row"><input type="checkbox" id="prefVoice"><span><span data-i18n="f.voice">Voz</span><small class="muted" data-i18n="set.voice_sub">Lee en voz alta números, colores y sílabas</small></span><span class="tr-icon" data-icon="voice" data-size="20"></span></label>
+            <label class="toggle-row"><input type="checkbox" id="prefHaptics"><span><span data-i18n="set.haptics">Vibración</span><small class="muted" data-i18n="set.haptics_sub">Vibra al pulsar Iniciar y ALTO (Android)</small></span><span class="tr-icon" data-icon="vibrate" data-size="20"></span></label>
+            <label class="toggle-row"><input type="checkbox" id="prefWake"><span><span data-i18n="set.wake">Mantener la pantalla encendida</span><small class="muted" data-i18n="set.wake_sub">Evita paros por falta de señal si el teléfono se bloquea</small></span><span class="tr-icon" data-icon="sun" data-size="20"></span></label>
+            <div class="field-row">
+              <span class="fr-label"><span class="tr-icon" data-icon="globe" data-size="20"></span><span data-i18n="f.lang">Idioma</span></span>
+              <div class="segmented segmented-sm" id="prefLang" role="radiogroup" aria-label="Idioma">
+                <button type="button" data-lang="es" role="radio">Español</button>
+                <button type="button" data-lang="en" role="radio">English</button>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div class="set-group set-group-params">
+          <h2 class="set-caption" data-i18n="set.g_advanced">Avanzado</h2>
+          <div class="card">
+            <div class="card-title"><span class="set-ico" data-icon="sliders" data-size="20"></span><h2 data-i18n="set.robot_params">Parámetros del robot</h2></div>
+            <p class="set-sub muted" data-i18n="set.params_sub">Mango, motores, seguridad, actividades y red. Los cambios se guardan en el robot.</p>
+            <div id="setLocked" class="set-locked">
+              <span class="set-lock-ico" data-icon="lock" data-size="22"></span>
+              <span class="set-lock-text"><b data-i18n="set.locked_title">Protegido con PIN</b><span class="muted" data-i18n="set.locked">Los ajustes están protegidos con PIN.</span></span>
+              <button id="setUnlock" class="btn btn-primary needs-conn"><span data-icon="lock" data-size="18"></span><span data-i18n="set.unlock">Desbloquear</span></button>
+            </div>
+            <form id="settingsForm" hidden novalidate></form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================ bottom navigation ================================ -->
+  <nav class="tabbar" aria-label="Secciones">
+    <a href="#drive" data-tab="drive"><span data-icon="steer"></span><span data-i18n="tab.drive">Manejar</span></a>
+    <a href="#activities" data-tab="activities"><span data-icon="grid"></span><span data-i18n="tab.activities">Actividades</span></a>
+    <a href="#sessions" data-tab="sessions"><span data-icon="list"></span><span data-i18n="tab.sessions">Sesiones</span></a>
+    <a href="#settings" data-tab="settings"><span data-icon="sliders"></span><span data-i18n="tab.settings">Ajustes</span></a>
+  </nav>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

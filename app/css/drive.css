@@ -1,0 +1,201 @@
+/* =============================================================================
+   Drive screen (Manejar). Loaded after app.css; overrides its drive rules.
+   Hierarchy: header (title + activity) -> mode selector -> the active mode's
+   panel (what it does + its controls) -> live data (handle, wheels).
+   Theme variables only, so every palette (light and dark) works.
+   ============================================================================= */
+
+/* ------------------------------------------------------------------ header -- */
+#screen-drive .drive-head { align-items: flex-end; margin-bottom: 1.5rem; }
+#screen-drive .drive-preset { display: flex; flex-direction: column; gap: .4rem; }
+.drive-label {
+  font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); line-height: 1.2;
+}
+.drive-mode-label { margin: 0 0 .5rem .15rem; }
+#screen-drive #modeSelect { margin-bottom: 1.25rem; }
+
+/* ------------------------------------------------------------- mode panels -- */
+#screen-drive .mode-panel { padding: 1.35rem 1.5rem; margin-bottom: 1.25rem; }
+.panel-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: start; }
+.panel-ico {
+  width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+}
+.panel-txt h2 { margin: .1rem 0 .15rem; font-size: 1.05rem; }
+.panel-txt p { margin: 0; color: var(--text-2); font-size: .95rem; line-height: 1.5; max-width: 64ch; }
+.panel-action { align-self: center; white-space: nowrap; }
+.mode-panel[data-panel="idle"] .panel-ico { background: var(--surface-2); color: var(--text-2); }
+/* controls below the description */
+.panel-head + * { margin-top: 1.25rem; }
+.panel-note { font-size: .88rem; margin: .75rem 0 0; }
+#screen-drive .steer-row { margin: 1.25rem 0 0; }
+
+/* motion (phone tilt) */
+#screen-drive .motion-wrap { gap: 2rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+#screen-drive #motionUnavailable + .motion-wrap { margin-top: 1rem; }
+#screen-drive .motion-side { gap: .75rem; max-width: 420px; }
+#screen-drive .motion-status { padding: .5rem .8rem; border-radius: 10px; background: var(--surface-2); color: var(--text-2); align-self: flex-start; font-size: .9rem; }
+#screen-drive .motion-status.live { background: var(--ok-soft); color: var(--ok); }
+#screen-drive .motion-side .toggle-row { padding: .4rem 0; border-bottom: 0; border-top: 1px solid var(--line); margin-top: .25rem; padding-top: .85rem; }
+
+/* joystick / arrows */
+#screen-drive .joy-wrap { margin: 1.5rem 0 .5rem; }
+#screen-drive .arrow-pad { margin: 1.5rem 0 .5rem; }
+
+/* speed (RPM) */
+#screen-drive [data-panel="speed"] .toggle-row { padding: .85rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#screen-drive [data-panel="speed"] .slider-row { grid-template-columns: minmax(7rem, auto) 1fr 6.5rem; margin: 1rem 0; }
+#screen-drive [data-panel="speed"] .slider-row output { font-size: 1.3rem; font-weight: 650; letter-spacing: -.01em; }
+#screen-drive [data-panel="speed"] .slider-row output::after { content: " RPM"; font-size: .72rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+#speedZero { display: inline-flex; align-items: center; gap: .5rem; margin-top: .25rem; }
+
+/* ---------------------------------------------------------- live data area -- */
+#screen-drive .drive-tele { gap: 1.25rem; align-items: start; grid-template-columns: 1fr; }
+#screen-drive .drive-tele > .card { grid-column: auto; padding: 1.35rem 1.5rem; }
+@media (min-width: 900px) {
+  #screen-drive .drive-tele { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+#screen-drive .card-title { margin-bottom: 1rem; }
+.dist-chip b { font-weight: 650; color: var(--text); }
+
+/* handle card: readiness line, dial, three stats, footer */
+#screen-drive .mango-ready {
+  display: flex; align-items: center; gap: .6rem; margin: 0 0 1.25rem;
+  padding: .7rem .9rem; border-radius: 12px; font-size: .92rem; font-weight: 600;
+}
+#screen-drive .mango-ready::before {
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85;
+}
+#screen-drive .mango-ready:empty { display: none; }
+#screen-drive .mango { grid-template-columns: minmax(200px, 250px) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.mango-col { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+#screen-drive .d-range { stroke: color-mix(in srgb, var(--accent) 30%, var(--surface-3)); }
+#screen-drive .d-dz { stroke: var(--line-strong); opacity: .9; }
+#screen-drive .d-needle { stroke-width: 3.5; }
+#screen-drive .d-lbl { font-size: 11.5px; }
+
+.d-legend {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .85rem;
+  font-size: .74rem; color: var(--muted); line-height: 1.3;
+}
+.d-legend li { display: inline-flex; align-items: center; gap: .35rem; }
+@media (min-width: 521px) {
+  .d-legend { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; gap: .3rem 1.1rem; }
+}
+.d-legend i { display: inline-block; width: 12px; height: 6px; border-radius: 3px; }
+.d-legend .lg-pos { height: 3px; background: var(--text); }
+.d-legend .lg-cmd { background: var(--accent); }
+.d-legend .lg-range { background: color-mix(in srgb, var(--accent) 30%, var(--surface-3)); }
+.d-legend .lg-dz { background: var(--line-strong); }
+
+.d-stats { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: 0; }
+.d-stat { padding: .75rem 1rem; border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.d-stat dt { font-size: .78rem; color: var(--muted); margin: 0 0 .1rem; }
+.d-stat dd {
+  margin: 0; font-size: 1.4rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.2;
+  font-variant-numeric: tabular-nums; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem;
+}
+.d-stat dd small { font-size: .78rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+
+.mango-foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+  margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line);
+}
+.d-raw { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.d-raw b { font-weight: 600; color: var(--text-2); }
+#dHandleFault { margin: 1rem 0 0; }
+
+/* wheels card */
+#screen-drive .wheels { gap: .75rem; }
+#screen-drive .wheel { padding: .9rem 1rem 1rem; border-radius: 12px; min-width: 0; }
+.wheel-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+#screen-drive .wheel-name { font-size: .82rem; font-weight: 550; color: var(--text-2); }
+.wheel-dir { display: inline-flex; align-items: center; gap: .2rem; font-size: .75rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.wheel-dir.fwd { color: var(--accent-strong); }
+.wheel-dir.back { color: var(--text-2); }
+#screen-drive .wheel-rpm { font-size: 1.85rem; margin: .25rem 0 .1rem; line-height: 1.2; }
+/* bidirectional bar: grows right (forward) or left (backward) from the center */
+.wbar { position: relative; height: 8px; margin: .55rem 0 .5rem; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.wbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--line-strong); }
+.wbar .bar-fill {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: 0; height: auto;
+  background: var(--accent); border-radius: 0 4px 4px 0; transition: width .15s linear;
+}
+.wbar .bar-fill.rev { left: auto; right: 50%; border-radius: 4px 0 0 4px; background: var(--accent); }
+#screen-drive .wheel-meta { font-size: .76rem; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- phones -- */
+@media (max-width: 560px) {
+  #screen-drive .drive-head { margin-bottom: 1.1rem; }
+  #screen-drive .drive-preset { width: 100%; }
+  #screen-drive #modeSelect { margin-bottom: 1rem; }
+  #screen-drive .mode-panel, #screen-drive .drive-tele > .card { padding: 1.1rem; }
+  #screen-drive .mode-panel { margin-bottom: 1rem; }
+  #screen-drive .drive-tele { gap: 1rem; }
+  .panel-head { grid-template-columns: 40px minmax(0, 1fr); column-gap: .85rem; }
+  .panel-ico { width: 40px; height: 40px; border-radius: 12px; }
+  .panel-txt p { font-size: .92rem; }
+  .panel-action { grid-column: 2; justify-self: start; margin-top: .6rem; }
+  #screen-drive [data-panel="speed"] .slider-row { grid-template-columns: 1fr 6.5rem; }
+  #screen-drive .motion-wrap { gap: 1.25rem; }
+  #screen-drive .motion-side { max-width: none; }
+}
+@media (max-width: 520px) {
+  #screen-drive .mango { grid-template-columns: 1fr; gap: 1rem; }
+  #screen-drive .mango-dial { max-width: 250px; margin: 0 auto; }
+  .d-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .d-stat { padding: .65rem .7rem; }
+  .d-stat dt { font-size: .72rem; line-height: 1.25; min-height: 2.5em; }
+  .d-stat dd { font-size: 1.2rem; flex-direction: column; align-items: flex-start; gap: 0; }
+  .d-stat dd small { font-size: .7rem; }
+  #screen-drive .wheel { padding: .8rem .85rem .9rem; }
+  #screen-drive .wheel-rpm { font-size: 1.6rem; }
+}
+
+/* high-contrast theme: keep the rest zone distinct from the black command arc */
+html[data-theme="contrast"] #screen-drive .d-dz { stroke: var(--muted); }
+html[data-theme="contrast"] .d-legend .lg-dz { background: var(--muted); }
+
+/* ------------------------------------------------- Manejar v2 improvements -- */
+/* Reposo / Mango need no controls: show the description as a slim hint line
+   instead of a full card, so the live handle is visible without scrolling. */
+#screen-drive .mode-panel[data-panel="idle"],
+#screen-drive .mode-panel[data-panel="handle"] {
+  background: transparent; border: 0; box-shadow: none; padding: .1rem .25rem .25rem;
+}
+#screen-drive .mode-panel[data-panel="idle"] .panel-head,
+#screen-drive .mode-panel[data-panel="handle"] .panel-head { grid-template-columns: 22px minmax(0, 1fr); align-items: center; column-gap: .6rem; }
+#screen-drive .mode-panel[data-panel="idle"] .panel-ico,
+#screen-drive .mode-panel[data-panel="handle"] .panel-ico { width: 22px; height: 22px; background: none; color: var(--muted); border-radius: 0; }
+#screen-drive .mode-panel[data-panel="idle"] .panel-ico svg,
+#screen-drive .mode-panel[data-panel="handle"] .panel-ico svg { width: 18px; height: 18px; }
+#screen-drive .mode-panel[data-panel="idle"] h2,
+#screen-drive .mode-panel[data-panel="handle"] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#screen-drive .mode-panel[data-panel="idle"] .panel-txt p,
+#screen-drive .mode-panel[data-panel="handle"] .panel-txt p { color: var(--muted); font-size: .9rem; }
+#screen-drive .mode-panel[data-panel="handle"] #assistSteer:not([hidden]) { margin-top: .9rem; }
+
+/* Handle card when the handle is not driving (Joystick, Velocidad, Movimiento,
+   Reposo): it keeps measuring, but the speed arc and colors step back. */
+.handle-card.passive .d-cmd, .handle-card.passive .lg-cmd, .handle-card.passive .d-legend li:nth-child(2) { display: none; }
+.handle-card.passive .mango-dial { opacity: .6; }
+.handle-card.passive #dPct { color: var(--muted); }
+.mango-ready.passive { background: var(--surface-2); color: var(--muted); }
+
+/* Right column: wheels + trip */
+.drive-side { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.drive-side > .card { padding: 1.35rem 1.5rem; margin: 0; }
+@media (max-width: 560px) { .drive-side { gap: 1rem; } .drive-side > .card { padding: 1.1rem; } }
+
+/* Trip card */
+.trip-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.trip-speed { display: flex; align-items: baseline; gap: .35rem; line-height: 1; }
+.trip-speed b { font-size: 2.6rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.trip-speed small { color: var(--muted); font-weight: 550; }
+.trip-facts { display: flex; gap: 1.25rem; }
+.trip-facts div { display: flex; flex-direction: column; gap: .15rem; }
+.trip-facts span { font-size: .78rem; color: var(--muted); }
+.trip-facts b { font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.trip-spark { display: block; width: 100%; height: 64px; margin-top: 1rem; border-radius: 12px; background: var(--surface-2); }
+.trip-cap { margin-top: .45rem; font-size: .76rem; color: var(--muted); }
