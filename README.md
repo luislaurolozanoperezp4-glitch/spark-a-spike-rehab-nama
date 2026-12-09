@@ -1001,6 +1001,7 @@ Este proyecto continúa **SPIKE-Rehab**, un sistema basado en LEGO Education SPI
 - **Instituto Nuevo Amanecer (NAMA):** por abrir sus puertas y por el trabajo diario con las infancias.
 - **Equipo original de SPIKE-Rehab:** Universidad de Monterrey (UDEM).
 - **Autores de esta versión:** equipo de Spark-a-SPIKE Rehab (todas las contribuciones quedan registradas en el historial del repositorio de GitHub).
+- **Equipo fundador de esta idea distinta y miembros** Iron Lion 4977 y Iron Lion 30311 ; Héctor Turrubiates, Roberto Cruz Tovar, Josem IL, Rodrigo IL, Luis Lauro Lozano IL, Renata Paola IL, entre otros.
 
 ### Licencia
 
